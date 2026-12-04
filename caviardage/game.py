@@ -183,7 +183,8 @@ class Game:
             return {"error": "invalid"}
         if self.finished:
             return {"error": "finished"}
-        guess_keys = text.keys(word, self.lang)
+        # Accents don't count for duplicates, so they don't count for matching either: à finds what a finds.
+        guess_keys = text.keys(word, self.lang) | text.keys(text.fold(word), self.lang)
         if text.fold(word) in self.guesses:
             return {"error": "duplicate", "word": word}
 

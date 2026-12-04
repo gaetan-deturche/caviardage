@@ -113,3 +113,20 @@ def test_feminine_nouns_match_their_masculine(masculine, feminine):
 def test_words_ending_like_feminines_stay_apart(word, other):
     from caviardage.text import keys
     assert not keys(word, "fr") & keys(other, "fr")
+
+
+def test_an_accented_guess_finds_what_the_plain_one_finds():
+    from caviardage.game import Game
+
+    class Scores:
+        def in_vocabulary(self, word, lang):
+            return True
+
+        def tier(self, a, b, lang):
+            return None, 0.0
+
+    article = {"title": "X", "paragraphs": ["Ils ont mangé. Elle a dormi à Paris."], "url": "x"}
+    plain = Game(article, "fr", Scores()).guess("a")["state"]
+    accented = Game(article, "fr", Scores()).guess("à")["state"]
+    found = lambda state: sorted(t["text"] for t in state["tokens"] if t.get("revealed") and t.get("text"))
+    assert found(accented) == found(plain) and "ont" in found(plain)
